@@ -7,6 +7,7 @@ const clean = {
   hook_line: 'Waivers before the dock?',
   core_message: 'Digital waivers are built in: typed e-signature, per-participant enforcement and conditional questions.',
   call_to_action: 'Learn more.',
+  send_to: 'An owner sends it to the front-desk lead.',
   image_prompt: 'a dock at dawn',
 };
 const dirty = { ...clean, core_message: 'Our integrated waiver system replaces your spreadsheets.' };

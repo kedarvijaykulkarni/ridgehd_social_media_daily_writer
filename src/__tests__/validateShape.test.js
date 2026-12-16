@@ -10,6 +10,7 @@ const base = () => ({
   core_message: 'Waivers are signed before guests reach the dock.',
   hook_line: 'Paper waivers at the dock?',
   call_to_action: 'How do you handle it?',
+  send_to: 'An owner sends it to the front-desk lead.',
   image_prompt: 'a dock at dawn',
 });
 
@@ -36,4 +37,10 @@ test('validateShape normalises malformed optional arrays so every formatter stil
 
 test('validateShape still rejects a missing required field', () => {
   assert.throws(() => validateShape({ ...base(), hook_line: '' }), /hook_line/);
+});
+
+test('validateShape rejects a missing send test so the shape retry asks again', () => {
+  const { send_to, ...rest } = base();
+  assert.throws(() => validateShape(rest), /send_to/);
+  assert.throws(() => validateShape({ ...rest, send_to: '  ' }), /send_to/);
 });

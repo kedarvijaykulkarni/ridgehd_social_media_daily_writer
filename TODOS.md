@@ -4,10 +4,12 @@ Reviewed execution order for this repository. GitHub issues are authoritative fo
 
 ## Open
 
-- [ ] [PR #12](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/12) — video script visual progression, typed intake rules, natural speech cadence, and Gemini I2V continuity notes. Implemented; awaiting owner review in [PR #12](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/12) (branch `feat/video-script-visual-progression`).
+- [ ] [#14](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/issues/14) — SOCIAL-03 first slice: dive-ICP vertical weighting (60%), CTA ladder (discover/engage/convert, no offer terms) and the `send_to` send test in short-form drafts. Implemented; awaiting owner review (branch `codex/14-icp-cta-send-test`).
 
 ## Completed
 
+- [x] [PR #12](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/12) — video scripts grounded in Brain topics and realistic scenes. Merged.
+- [x] [PR #13](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/13) — blog posts saved under their frontmatter slug. Merged.
 - [x] [#5](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/issues/5) — SOCIAL-01 first slice: root `AGENTS.md` with the generated shared operating rules, `@AGENTS.md` import in `CLAUDE.md`, generated `ridgehq-next-issue` skill, this queue. Merged in [PR #6](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/6).
 - [x] [#7](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/issues/7) — SOCIAL-02 first slice: default brand `RidgeHQ` (RidgeHQAPP DECISIONS #165) and no invented "no competitor offers this" fallback. Merged in [PR #8](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/8).
 - [x] [PR #9](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/9) — feat(video): optional AI presenter character, product mode, and cover prompt. Merged.
@@ -16,6 +18,7 @@ Reviewed execution order for this repository. GitHub issues are authoritative fo
 
 ## Planned, not yet filed (gated)
 
+- SOCIAL-03 remainder (owner decisions first): content pillars that make no product claim (relatable ops moments, checklists, operator features with permission); a `--week` calendar with Instagram + LinkedIn primary and YouTube Shorts repurposing; a moments calendar (trade shows, regional seasons, dates verified); a performance import plus weekly review (sends/saves per reach) feeding rotation; Design Partner offer wording once a registry fact approves it for social.
 - SOCIAL-01 remainder: a versioned facts loader replacing prose-marker parsing, plus stable topic/claim IDs and schema tests. Partly started in PR #10, which reads `registry.json` directly with the export's filter rules; switch to the generated export (with `brain_revision`) once BRAIN-03 commits one, and widen the two-topic pool only through new registry facts.
 - SOCIAL-02: remove the unsupported "no competitor offers this" differentiator fallback, distinguish drafts from publications, and consume the website route/focus manifest.
 - Brand default: decided in RidgeHQAPP DECISIONS #165 (RidgeHQ); applied in #7.

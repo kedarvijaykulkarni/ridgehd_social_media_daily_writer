@@ -56,6 +56,7 @@ export function recordUsage({ knowledgeBase, history, topic, date, focus, produc
   const entry = { date, topic_id: topic.id, angle_used: topic.category };
   if (topic.angle_id) entry.topic_angle_id = topic.angle_id;
   if (focus) Object.assign(entry, { vertical_id: focus.vertical.id, platform_id: focus.platform.id });
+  if (focus?.cta) entry.cta_step_id = focus.cta.id;
   if (producthuntFormat) entry.producthunt_format_id = producthuntFormat.id;
   if (producthuntDiscussion) entry.producthunt_discussion = true;
   const posts = [...(history.posts ?? []), entry];

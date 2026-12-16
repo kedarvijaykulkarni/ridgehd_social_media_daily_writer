@@ -12,6 +12,8 @@
 // phrase; the rest are secondary. Keywords come from Google Search Console
 // impressions — keep them to phrases the linked page actually serves.
 
+import { CTA_STEPS } from './ctaLadder.js';
+
 export const SITE_URL = 'https://www.ridgehq.app';
 // Shown on the editor-added video closing card.
 export const CONTACT_EMAIL = 'social@ridgehq.app';
@@ -85,7 +87,8 @@ export const VERTICALS = [
       'shark diving booking software',
     ],
     hashtags: ['#DiveCenter', '#ScubaDiving', '#DiveShop'],
-    scene: 'a dive boat loading tanks at a pier',
+    scene: 'a dive boat loading tanks at a pier in the Caribbean or Southeast Asia',
+    icpWeight: 2,
     blurb:
       'Generic booking tools do not understand boats, two-tank days, kit prep, or per-diver medicals. RidgeHQ puts dive-specific rosters, waivers, payments, and multi-channel sales in one place.',
   },
@@ -125,7 +128,8 @@ export const VERTICALS = [
     url: `${SITE_URL}/solutions/dive-resorts`,
     keywords: ['dive resort software', 'dive resort booking software'],
     hashtags: ['#DiveResort', '#ScubaDiving', '#DiveTravel'],
-    scene: 'a tropical dive resort jetty',
+    scene: 'a small dive resort jetty in the Caribbean or Southeast Asia',
+    icpWeight: 1,
     blurb:
       'RidgeHQ brings website sales, on-site POS, boat operations, guest paperwork, and the daily close into one system — purpose-built for dive operations and flexible for resort stays with add-ons.',
   },
@@ -223,21 +227,44 @@ export const PLATFORM_PAGES = [
 // Least-used first (counted from post-history's `historyKey` field), then
 // least-recently-used, then list order — same rule as selectTopic.js.
 // Exported so other rotations (productHunt.js) can reuse it.
-export function pickLeastUsed(list, posts, historyKey) {
+// `weightKey` (optional) names a numeric entry field: usage is compared as
+// count ÷ weight, so a weight-2 entry is picked about twice as often.
+export function pickLeastUsed(list, posts, historyKey, weightKey) {
   const stats = list.map((entry, index) => {
     const uses = posts.filter((p) => p[historyKey] === entry.id);
     const last = uses.length ? Math.max(...uses.map((p) => new Date(p.date).getTime())) : -Infinity;
-    return { entry, index, count: uses.length, last };
+    const weight = weightKey ? entry[weightKey] : 1;
+    return { entry, index, load: uses.length / weight, last };
   });
-  stats.sort((a, b) => a.count - b.count || a.last - b.last || a.index - b.index);
+  stats.sort((a, b) => a.load - b.load || a.last - b.last || a.index - b.index);
   return stats[0].entry;
+}
+
+// Phase-1 ICP (business-context.md §4–5, launch-plan.md §1 "acquisition stays
+// narrow"): dive centers and small dive resorts get this share of runs; the
+// other verticals keep rotating in the remainder so their pages stay fed.
+export const ICP_SHARE = 0.6;
+export const ICP_VERTICALS = VERTICALS.filter((v) => v.icpWeight);
+
+// Interleaved, not clustered: a run goes to the ICP whenever the ICP's share
+// of past focused runs is below ICP_SHARE. Legacy entries without a
+// vertical_id don't count.
+function pickVertical(posts) {
+  const focused = posts.filter((p) => p.vertical_id);
+  const icpIds = new Set(ICP_VERTICALS.map((v) => v.id));
+  const icpRuns = focused.filter((p) => icpIds.has(p.vertical_id)).length;
+  if (!focused.length || icpRuns / focused.length < ICP_SHARE) {
+    return pickLeastUsed(ICP_VERTICALS, posts, 'vertical_id', 'icpWeight');
+  }
+  return pickLeastUsed(VERTICALS.filter((v) => !v.icpWeight), posts, 'vertical_id');
 }
 
 export function selectFocus(history) {
   const posts = history.posts ?? [];
   return {
-    vertical: pickLeastUsed(VERTICALS, posts, 'vertical_id'),
+    vertical: pickVertical(posts),
     platform: pickLeastUsed(PLATFORM_PAGES, posts, 'platform_id'),
+    cta: pickLeastUsed(CTA_STEPS, posts, 'cta_step_id', 'weight'),
   };
 }
 

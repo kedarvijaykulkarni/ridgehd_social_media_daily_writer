@@ -3,7 +3,9 @@ import { isProductFootage } from './videoCharacter.js';
 
 const DEFAULT_HOST = 'http://localhost:11434';
 const DEFAULT_MODEL = 'gemma4:latest';
-const REQUIRED_FIELDS = ['core_message', 'hook_line', 'call_to_action', 'image_prompt'];
+// `send_to` is the send test (buildOllamaPrompt.js): a missing one takes the
+// shape retry like any other missing field.
+const REQUIRED_FIELDS = ['core_message', 'hook_line', 'call_to_action', 'send_to', 'image_prompt'];
 // The article's structural spine — a small local model routinely drops one
 // of the softer fields (cta, dek, meta_description...). Those degrade
 // gracefully in the renderers, so only title + sections are hard failures.

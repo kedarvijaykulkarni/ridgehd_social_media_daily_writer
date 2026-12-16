@@ -5,6 +5,7 @@ import {
   INSTAGRAM_TARGET,
 } from '../platformLimits.js';
 import { keywordCoverage } from '../seoFocus.js';
+import { ctaFitsReddit } from '../ctaLadder.js';
 
 const RULE = '='.repeat(64);
 
@@ -68,6 +69,7 @@ function focusLines(focus, drafts) {
   };
   return [
     `Website focus: ${focus.vertical.name} -> ${focus.vertical.url}`,
+    ...(focus.cta ? [`CTA step: ${focus.cta.id}${ctaFitsReddit(focus.cta.id) ? '' : ' (left out of the Reddit body)'}`] : []),
     `Primary SEO phrase: "${focus.vertical.keywords[0]}"`,
     ...Object.entries(texts).map(([label, text]) => {
       const { found } = keywordCoverage(text, focus.vertical.keywords);
@@ -90,7 +92,9 @@ function claimCheckLines(claimFlags) {
   ];
 }
 
-export function renderSocialText({ topic, date, drafts, productName = 'RidgeHQ', focus, claimFlags = null }) {
+// `sendTo` is the model's send-test answer (never posted): if it reads weak,
+// the hook probably is too.
+export function renderSocialText({ topic, date, drafts, productName = 'RidgeHQ', focus, claimFlags = null, sendTo = '' }) {
   const header = [
     `${productName} social drafts — ${date}`,
     `Topic: ${topic.id}${topic.headline ? ` — ${topic.headline}` : ''}`,
@@ -100,6 +104,7 @@ export function renderSocialText({ topic, date, drafts, productName = 'RidgeHQ',
       : []),
     ...claimCheckLines(claimFlags),
     ...(focus ? focusLines(focus, drafts) : []),
+    ...(sendTo ? [`Send test (not posted): ${sendTo}`] : []),
     '',
   ].join('\n');
 
