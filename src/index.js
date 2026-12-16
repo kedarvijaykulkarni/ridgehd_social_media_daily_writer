@@ -118,7 +118,7 @@ async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
 
   const focus = selectFocus(history);
   console.log(
-    `${LOG} Website focus: ${focus.vertical.id} (${focus.vertical.url}) + platform ${focus.platform.id}`,
+    `${LOG} Website focus: ${focus.vertical.id} (${focus.vertical.url}) + platform ${focus.platform.id} + CTA step ${focus.cta.id}`,
   );
 
   const prompt = buildOllamaPrompt({ topic, knowledgeBase, history, focus, productName: PRODUCT_NAME, claimRules });
@@ -128,7 +128,7 @@ async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
     x: formatX(shared, focus),
     linkedin: formatLinkedin(shared, focus),
     instagram: formatInstagram(shared, focus),
-    reddit: formatReddit(shared),
+    reddit: formatReddit(shared, focus),
   };
 
   // Every model-written field per output, for the post-generation claim
@@ -241,7 +241,7 @@ async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
 
   const flags = claimFlags(generated);
   console.log(`${LOG} Claim check (heuristic): ${flags.length ? `${flags.length} flag(s), listed at the top of social-posts.txt` : 'no flags'}`);
-  const socialText = renderSocialText({ topic, date, drafts, productName: PRODUCT_NAME, focus, claimFlags: flags });
+  const socialText = renderSocialText({ topic, date, drafts, productName: PRODUCT_NAME, focus, claimFlags: flags, sendTo: shared.send_to });
 
   if (dryRun) {
     console.log('\n=== DRY RUN — nothing written, history unchanged ===\n');

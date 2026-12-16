@@ -98,7 +98,15 @@ BUSINESS_VAULT_PATH (.env)                 external RidgeHQ business Obsidian va
   hashtag- and link-free (self-promo rules). Keyword coverage is reported in
   each output, never auto-"fixed". When the site adds a page or Search
   Console shows new queries, update this file — only add phrases the linked
-  page truthfully serves (rule 4).
+  page truthfully serves (rule 4). Vertical choice is not even: `ICP_SHARE`
+  (0.6) of runs go to the verticals with an `icpWeight` (dive centers 2, dive
+  resorts 1; Phase-1 ICP, Caribbean + SE Asia scenes), interleaved with the rest.
+- **`src/ctaLadder.js`** gives each run one CTA job (`discover` weight 2,
+  `engage` 1, `convert` 1, least-used via `cta_step_id` in history). Convert
+  invites a demo only: never add price, discount, trial, deadline, spot counts
+  or Design Partner wording without a registry fact approved for social. Reddit
+  keeps the CTA only on `engage`. The short-form prompt also carries the
+  **send test**: required `send_to` (not posted, shown in the review header).
 - **`PRODUCT_NAME`** (`.env`, default `RidgeHQ`) is templated into
   `buildOllamaPrompt.js`, `buildArticlePrompt.js`, `renderSocialText.js`,
   `renderImagePrompt.js`, and both long-form renderers.
@@ -250,6 +258,9 @@ BUSINESS_VAULT_PATH (.env)                 external RidgeHQ business Obsidian va
   fetch): retried with quoted phrases, clean not retried, drift never fails.
 - `src/__tests__/validateShape.test.js` — short-form shape normalisation
   (malformed hashtag/subreddit arrays) through all four formatters.
+- `src/__tests__/seoFocus.test.js` — website focus: ICP share and
+  interleaving over a 100-run simulation, CTA ladder shares, prompt CTA/send
+  test blocks, link/hashtag placement in every renderer.
 - `src/__tests__/selectTopic.test.js` — same-day re-run replacement
   (`withoutRunsOn`).
 - `src/__tests__/topicAngles.test.js` — angle rotation within one topic and

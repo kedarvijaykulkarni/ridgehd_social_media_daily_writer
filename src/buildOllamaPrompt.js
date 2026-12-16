@@ -1,4 +1,5 @@
 import { POSITIONING, focusPromptBlock } from './seoFocus.js';
+import { ctaPromptBlock } from './ctaLadder.js';
 
 // Fills the Prompt 2 template (docs/prompt-2-ollama-daily-post.md) with the
 // selected topic, today's website focus (vertical + SEO keywords, see
@@ -35,6 +36,14 @@ ${topic.focus_angle ? `- This run's angle: ${topic.focus_angle} (the other appro
 - Suggested visual theme: ${topic.suggested_visual_theme} — set in ${focus.vertical.scene}
 
 ${focusPromptBlock({ focus, productName })}
+${focus.cta ? `\n${ctaPromptBlock(focus.cta, focus.vertical.name, productName)}\n` : ''}
+SEND TEST (write something a reader forwards, not just likes):
+- Before writing, decide who would send this post to whom, and why — e.g. an
+  owner to their front-desk lead or boat captain, or a manager to a business partner.
+- Open with one of: a "POV:" moment from their working day; "Send this to the
+  person who…"; a concrete checklist or number they can use; a before/after of
+  their day. Invent no statistics and no customer stories.
+- If you cannot name who would send it, rewrite the hook until you can.
 
 RECENTLY COVERED TOPICS (avoid repeating these angles verbatim):
 ${recentHeadlines}
@@ -45,7 +54,8 @@ Return ONLY valid JSON, no markdown fences, no preamble, matching exactly:
 {
   "core_message": "2-4 sentences capturing today's post in plain language, platform-agnostic, containing the brand name and the PRIMARY keyword phrase — the Node layer will trim/expand this per platform",
   "hook_line": "a single sharp opening line under 100 characters, used as the first line on every platform to survive truncation",
-  "call_to_action": "one short, non-pushy CTA sentence",
+  "call_to_action": "one short sentence that does the CALL TO ACTION job above${focus.cta ? '' : ' (non-pushy)'}",
+  "send_to": "one sentence for the human reviewer, never posted: who sends this post to whom, and why",
   "image_prompt": "a vivid, specific 3-5 sentence prompt for an AI image generator. Invent ONE concrete visual metaphor or scene tied directly to THIS topic's specific detail — do not default to a generic 'isometric SaaS dashboard' unless the topic is literally about a dashboard screen. Specify: the scene/subject, style (flat vector illustration / photo-realistic / isometric / 3D render — choose whichever best fits this specific topic, and vary it from what a generic B2B SaaS post would use), composition or camera angle, lighting, and color palette (deep navy-teal primary, sparing coral accent, one supporting neutral). Explicitly state NO text/words/UI chrome rendered in the image, NO literal brand logos of competitors, NO people at all (no crew, faces, hands or silhouettes) and no action that needs a person (loading, carrying, handling) — the scene is static. Two different topics should never produce visually similar prompts.",
   "hashtags_broad_niche": ["3-5 tags that ${focus.vertical.name} already search/follow, e.g. activity + booking-software tags"],
   "hashtags_saas_niche": ["2-4 tags that B2B SaaS/tech-buyer audiences search/follow"],

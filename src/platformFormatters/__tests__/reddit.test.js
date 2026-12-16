@@ -65,3 +65,14 @@ test('"See how" inside the body is not a call to action', () => {
   }));
   assert.equal(draft.needs_manual_review, false);
 });
+
+test('Reddit body keeps the CTA only on the engage step', () => {
+  const cta = 'Follow RidgeHQ for more dive-ops ideas.';
+  for (const id of ['discover', 'convert']) {
+    const draft = formatReddit(shared({ call_to_action: cta }), { cta: { id } });
+    assert.ok(!draft.body.includes(cta), `${id} CTA left in the Reddit body`);
+  }
+  const engage = formatReddit(shared(), { cta: { id: 'engage' } });
+  assert.ok(engage.body.includes('Curious how others handle it.'));
+  assert.ok(formatReddit(shared()).body.includes('Curious how others handle it.'), 'no focus: unchanged');
+});

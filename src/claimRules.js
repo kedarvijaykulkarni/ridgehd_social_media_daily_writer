@@ -269,6 +269,9 @@ const CLAIM_PATTERNS = [
   // "unique" was dropped: it flagged "unique risk profiles" (2026-11-07), never an exclusivity claim.
   { re: /\bno (?:other )?competitor|\bonly (?:platform|product|tool|one)\b|\bunlike any\b/i, rule: 'claims.no-ai-exclusivity / no exclusivity claims' },
   { re: /\bRLS\b|row[- ]level|multi[- ]tenan/i, rule: 'security architecture: not approved for social', visual: true },
+  // CTA ladder (ctaLadder.js): offer terms are commercial claims until a
+  // registry fact approves them for social. Prices and numbers are caught above.
+  { re: /\bdiscount\w*|\b(?:free|risk[- ]free) trial\b|\bfree (?:month|setup|onboarding)\b|\b(?:limited|last|few|remaining) (?:spots?|places?|seats?|time)\b|\bspots? left\b|\bdeadline\b|\bcloses? (?:soon|on|this)\b|\bthis week only\b|\b(?:special|exclusive|launch|early[- ]bird) (?:offer|price|pricing|deal)\b|\bdesign[- ]partner|\bfounding (?:operator|member|partner)/i, rule: 'offer terms (discount, trial, deadline, spots, programme): not approved for social' },
   // The COPY_RULES categories, from the claims the 2026-11-07 run invented.
   // The COPY_RULES categories, from the claims the 2026-11-07 runs invented.
   { re: /\bguarantee\w*|\bcomplian(?:t|ce)\b|\bdefensible\b|\bliabilit\w*|\blegal(?:ly)?\b|\bverifiable\b|(?<!\b(?:operators?|business(?:es)?|owners?|you|your team) (?:should|must|need to) )\bensur(?:e|es|ing)\b/i, rule: 'legal/compliance/assurance outcome: not approved (COPY_RULES)' },

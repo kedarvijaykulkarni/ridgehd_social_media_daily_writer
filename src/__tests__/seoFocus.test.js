@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectFocus, keywordCoverage, VERTICALS, PLATFORM_PAGES } from '../seoFocus.js';
+import { selectFocus, keywordCoverage, VERTICALS, PLATFORM_PAGES, ICP_VERTICALS } from '../seoFocus.js';
+import { CTA_STEPS } from '../ctaLadder.js';
 import { recordUsage } from '../selectTopic.js';
 import { formatX } from '../platformFormatters/x.js';
 import { formatLinkedin } from '../platformFormatters/linkedin.js';
@@ -24,24 +25,53 @@ const SHARED = {
   hashtags_saas_niche: ['BookingSoftware', 'SaaS'],
 };
 
-test('focus rotation visits every vertical and platform page before repeating', () => {
+function simulate(days) {
   let history = { posts: [], cycle_number: 1 };
-  const seenV = new Set();
-  const seenP = new Set();
-  for (let day = 1; day <= VERTICALS.length; day++) {
-    const focus = selectFocus(history);
-    seenV.add(focus.vertical.id);
-    seenP.add(focus.platform.id);
-    history = recordUsage({ knowledgeBase: KB, history, topic: TOPIC, date: `2026-10-${String(day).padStart(2, '0')}`, focus });
+  const start = Date.UTC(2026, 9, 1);
+  for (let day = 0; day < days; day++) {
+    const date = new Date(start + day * 86400000).toISOString().slice(0, 10);
+    history = recordUsage({ knowledgeBase: KB, history, topic: TOPIC, date, focus: selectFocus(history) });
   }
-  assert.equal(seenV.size, VERTICALS.length);
-  assert.equal(seenP.size, PLATFORM_PAGES.length);
-  assert.equal(history.posts[0].vertical_id, VERTICALS[0].id);
+  return history.posts;
+}
+
+test('ICP verticals get about 60% of runs, interleaved, and every vertical still appears', () => {
+  const posts = simulate(100);
+  const icp = new Set(ICP_VERTICALS.map((v) => v.id));
+  assert.deepEqual([...icp].sort(), ['dive-centers', 'dive-resorts']);
+  const icpRuns = posts.filter((p) => icp.has(p.vertical_id)).length;
+  assert.ok(icpRuns >= 58 && icpRuns <= 62, `ICP runs ${icpRuns}/100`);
+  const count = (id) => posts.filter((p) => p.vertical_id === id).length;
+  assert.ok(count('dive-centers') > count('dive-resorts'), 'dive centers weighted over dive resorts');
+  for (const v of VERTICALS) assert.ok(count(v.id) > 0, `${v.id} never used`);
+  // Interleaved: never three non-ICP runs in a row.
+  const flags = posts.map((p) => icp.has(p.vertical_id));
+  for (let i = 2; i < flags.length; i++) assert.ok(flags[i] || flags[i - 1] || flags[i - 2], `cluster at run ${i}`);
+  assert.equal(posts[0].vertical_id, 'dive-centers');
+  assert.deepEqual(new Set(posts.slice(0, PLATFORM_PAGES.length).map((p) => p.platform_id)).size, PLATFORM_PAGES.length);
 });
 
-test('legacy history without vertical_id starts at the first vertical', () => {
+test('legacy history without vertical_id starts at the top ICP vertical', () => {
   const focus = selectFocus({ posts: [{ date: '2026-09-01', topic_id: 'x' }] });
-  assert.equal(focus.vertical.id, VERTICALS[0].id);
+  assert.equal(focus.vertical.id, 'dive-centers');
+});
+
+test('CTA ladder: convert is about one run in four and is recorded in history', () => {
+  const posts = simulate(40);
+  const share = (id) => posts.filter((p) => p.cta_step_id === id).length;
+  assert.equal(share('convert'), 10);
+  assert.equal(share('engage'), 10);
+  assert.equal(share('discover'), 20);
+});
+
+test('short-form prompt carries the CTA step and the send test; convert bans offer terms', () => {
+  const focus = { ...selectFocus({ posts: [] }), cta: CTA_STEPS.find((s) => s.id === 'convert') };
+  const prompt = buildOllamaPrompt({ topic: TOPIC, knowledgeBase: KB, history: { posts: [] }, focus, productName: 'RidgeHQ' });
+  assert.match(prompt, /CALL TO ACTION \(funnel step: convert\)/);
+  assert.match(prompt, /book a demo/);
+  assert.match(prompt, /Never mention a price, discount, free trial, deadline, number of spots or any programme name/);
+  assert.match(prompt, /SEND TEST/);
+  assert.match(prompt, /"send_to":/);
 });
 
 test('X keeps #RidgeHQ and the landing link even when the body must be compressed', () => {
@@ -81,8 +111,10 @@ const ARTICLE = {
   cta: 'Book a walkthrough.',
 };
 
+const kayakFocus = () => ({ ...selectFocus({ posts: [] }), vertical: VERTICALS.find((v) => v.id === 'kayak-rental-tours') });
+
 test('blog post carries SEO keywords, brand tag, coverage note and internal links', () => {
-  const focus = selectFocus({ posts: [] });
+  const focus = kayakFocus();
   const md = renderBlogPost({ topic: TOPIC, date: '2026-10-09', article: ARTICLE, productName: 'RidgeHQ', focus });
   assert.match(md, /^keywords: \[.*"kayak rental booking software"/m);
   assert.match(md, /^tags: \[.*"ridgehq"/m);
@@ -93,7 +125,7 @@ test('blog post carries SEO keywords, brand tag, coverage note and internal link
 });
 
 test('LinkedIn article ends with links and #RidgeHQ', () => {
-  const focus = selectFocus({ posts: [] });
+  const focus = kayakFocus();
   const md = renderLinkedInArticle({ topic: TOPIC, date: '2026-10-09', article: ARTICLE, productName: 'RidgeHQ', focus });
   assert.match(md, /#RidgeHQ #KayakRental/);
   assert.ok(md.includes(focus.vertical.url));

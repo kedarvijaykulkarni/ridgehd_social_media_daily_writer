@@ -1,6 +1,7 @@
 import { REDDIT_TITLE_MAX, REDDIT_TITLE_TARGET, REDDIT_BODY_MAX } from '../platformLimits.js';
 import { charCount } from '../lib/charCount.js';
 import { composeParts, truncateToChars } from '../lib/composeText.js';
+import { ctaFitsReddit } from '../ctaLadder.js';
 
 // Heuristic only — this cannot actually rewrite tone/register into
 // first-person conversational voice (that's an LLM job, and re-prompting
@@ -37,12 +38,15 @@ function looksPromotional(text, cta = '') {
 // convention) — subreddits are passed through for human review instead of
 // auto-posting, since self-promotion rules vary widely and auto-posting
 // risks bans.
-export function formatReddit(shared) {
+// `focus.cta` (seoFocus.js): follow and demo asks read as self-promotion on
+// Reddit, so the body keeps the CTA only on the engage step (ctaLadder.js).
+export function formatReddit(shared, focus) {
+  const cta = ctaFitsReddit(focus?.cta?.id) ? shared.call_to_action.trim() : '';
   const hook = shared.hook_line.trim();
   // Truncate only at the hard limit: cutting at the 100-char target chopped
   // a 101-char hook mid-word ("0% commissio…"). The target is reported below.
   const title = truncateToChars(hook, REDDIT_TITLE_MAX);
-  const body = composeParts([shared.core_message.trim(), shared.call_to_action.trim()]);
+  const body = composeParts([shared.core_message.trim(), cta]);
 
   const titleCount = charCount(title);
   const bodyCount = charCount(body);
@@ -57,13 +61,13 @@ export function formatReddit(shared) {
   // Reddit stays link- and hashtag-free (self-promo rules), but core_message
   // and call_to_action are shared with the other platforms and pass through
   // verbatim — flag rather than silently rewrite the model's copy.
-  const bodyText = `${shared.core_message} ${shared.call_to_action}`;
+  const bodyText = `${shared.core_message} ${cta}`;
   const hasLinkOrTag = [
     /https?:\/\/|\bwww\./i,
     /\b[a-z0-9-]+\.(app|com|io|net|org|co|dev|ai)\b/i, // bare domain: ridgehq.app
     /(^|[^\w&])#[a-z]\w*/i, // #tag, also inside "(#tag)"
   ].some((re) => re.test(`${title} ${body}`));
-  const isPromotional = looksPromotional(bodyText, shared.call_to_action);
+  const isPromotional = looksPromotional(bodyText, cta);
   const needsReview = hasLinkOrTag || isPromotional;
   const reasons = [
     hasLinkOrTag && 'Body contains a link or hashtag; remove it before posting (Reddit self-promotion rules).',

@@ -28,3 +28,14 @@ test('social-posts.txt carries no roadmap warning for a shipped topic', () => {
   const text = renderSocialText({ topic: { id: 'w', status: 'shipped', headline: 'Waivers' }, date: '2026-11-07', drafts });
   assert.doesNotMatch(text, /ROADMAP/);
 });
+
+test('social-posts.txt shows the CTA step and the send test for the reviewer', async () => {
+  const { selectFocus } = await import('../../seoFocus.js');
+  const focus = { ...selectFocus({ posts: [] }), cta: { id: 'convert' } };
+  const text = renderSocialText({
+    topic: { id: 'w', status: 'shipped', headline: 'Waivers' }, date: '2026-12-16', drafts, focus,
+    sendTo: 'An owner sends it to the boat captain.',
+  });
+  assert.match(text, /^CTA step: convert \(left out of the Reddit body\)$/m);
+  assert.match(text, /^Send test \(not posted\): An owner sends it to the boat captain\.$/m);
+});

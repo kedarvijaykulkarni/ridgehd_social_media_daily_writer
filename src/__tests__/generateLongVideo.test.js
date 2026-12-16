@@ -6,7 +6,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
-import { VERTICALS } from '../seoFocus.js';
+import { selectFocus } from '../seoFocus.js';
+
+const FIRST = selectFocus({ posts: [] }).vertical;
 
 const execFileAsync = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -26,6 +28,7 @@ test('generate:long sends Brain topic and audience context to Ollama and writes 
     hook_line: 'Who signs for each participant?',
     core_message: approvedDetail,
     call_to_action: 'Learn more about RidgeHQ.',
+    send_to: 'An owner sends it to the front-desk lead.',
     image_prompt: 'A surreal coral river flows through the boats.',
   };
   const audio = [
@@ -69,8 +72,8 @@ globalThis.fetch = async (_url, init) => {
   const videoPrompt = prompts[1];
   assert.match(videoPrompt, /ID: waiver-system/);
   assert.ok(videoPrompt.includes(`Approved detail: ${shared.core_message}`));
-  assert.ok(videoPrompt.includes(`Live-action photorealism in ${VERTICALS[0].scene}`));
-  assert.ok(videoPrompt.includes(`Audience: ${VERTICALS[0].name}`));
+  assert.ok(videoPrompt.includes(`Live-action photorealism in ${FIRST.scene}`));
+  assert.ok(videoPrompt.includes(`Audience: ${FIRST.name}`));
   assert.match(videoPrompt, /TOPIC-SPECIFIC SHOT BRIEF/);
   assert.match(videoPrompt, /Focus on participant signing, not payments or check-in/);
   assert.doesNotMatch(videoPrompt, /surreal coral river/);

@@ -32,7 +32,15 @@ step.
    is derived from `data/post-history.json` (this tool's own read/write
    state), not from the vault.
 3. `src/buildOllamaPrompt.js` fills the Prompt 2 template with that topic +
-   the last 5 history entries' headlines + `PRODUCT_NAME`.
+   the last 5 history entries' headlines + `PRODUCT_NAME`, today's website
+   focus (`src/seoFocus.js`: about 60% of runs go to the Phase-1 dive ICP,
+   dive centers over small dive resorts, interleaved with the other verticals),
+   one CTA-ladder step (`src/ctaLadder.js`: discover / engage / convert, about
+   one run in four is the convert step, which invites a demo with no offer
+   terms), and a **send test**: the model must fill `send_to` (who forwards
+   this post to whom, and why). `send_to` is shown in the `social-posts.txt`
+   header and never posted; a missing one takes the shape retry. Reddit keeps
+   the CTA only on the engage step.
 4. `src/callOllama.js` POSTs it to your local Ollama instance
    (`/api/generate`, `format: "json"`), parsing the response defensively
    (strips markdown fences, extracts the first JSON object, retries once
