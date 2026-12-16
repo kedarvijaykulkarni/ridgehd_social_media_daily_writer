@@ -158,3 +158,18 @@ test('only an operator duty escapes the "ensure" rule; product assurances never 
     assert.equal(legal(claim), true, claim);
   }
 });
+
+test('offer terms in a convert CTA are flagged and retried, not posted silently', async () => {
+  const { claimProblems } = await import('../claimRules.js');
+  for (const cta of [
+    'Book a demo with a discount before the year ends.',
+    'Start your free trial today.',
+    'Only a few spots left in the Design Partner Program.',
+    'Join as a founding operator — offer closes soon.',
+  ]) {
+    const shared = { hook_line: 'h', core_message: 'c', call_to_action: cta, send_to: 's', image_prompt: 'i' };
+    assert.ok(claimProblems(shared).length, cta);
+  }
+  const ok = { hook_line: 'h', core_message: 'c', call_to_action: 'Book a demo from the page below to see it with your own schedule.', send_to: 's', image_prompt: 'i' };
+  assert.deepEqual(claimProblems(ok), []);
+});
