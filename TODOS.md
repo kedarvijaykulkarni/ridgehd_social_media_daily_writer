@@ -4,7 +4,7 @@ Reviewed execution order for this repository. GitHub issues are authoritative fo
 
 ## Open
 
-- [ ] [#14](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/issues/14) — SOCIAL-03 first slice: dive-ICP vertical weighting (60%), CTA ladder (discover/engage/convert, no offer terms) and the `send_to` send test in short-form drafts. Implemented; awaiting owner review (branch `codex/14-icp-cta-send-test`).
+- [ ] [#14](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/issues/14) — SOCIAL-03 first slice: dive-ICP vertical weighting (60%), CTA ladder (discover/engage/convert, no offer terms) and the `send_to` send test in short-form drafts. Implemented; awaiting owner review in [PR #15](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/15) (branch `codex/14-icp-cta-send-test`).
 
 ## Completed
 
