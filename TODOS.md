@@ -5,7 +5,7 @@ Reviewed execution order for this repository. GitHub issues are authoritative fo
 ## Open
 
 - [ ] [#14](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/issues/14) — SOCIAL-03 first slice: dive-ICP vertical weighting (60%), CTA ladder (discover/engage/convert, no offer terms) and the `send_to` send test in short-form drafts. Implemented; awaiting owner review in [PR #15](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/15) (branch `codex/14-icp-cta-send-test`).
-- [ ] Special-day greeting packs (New Year first) and the fixed logo placement + `LOGO LOCK` in every video clip. Implemented on branch `feat/occasion-pack-logo-lock`, reviewed by agy; no issue or PR yet.
+- [ ] Special-day greeting packs (New Year first) and the fixed logo placement + `LOGO LOCK` in every video clip. Implemented and reviewed by agy; awaiting owner review in [PR #16](https://github.com/kedarvijaykulkarni/ridgehd_social_media_daily_writer/pull/16).
 
 ## Completed
 
