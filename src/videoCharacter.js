@@ -8,9 +8,9 @@
 //   VIDEO_CHARACTER_REF  optional note/filename of the reference image you attach
 //                        to every generation (printed in the output, never read).
 //   VIDEO_LOGO_REF       optional filename of the brand logo image attached to
-//                        every generation. When set, the only branding on the
-//                        presenter's and cast's gear is that logo, embroidered
-//                        exactly as in the image (never redrawn or invented).
+//                        every generation. When set, the only branding in the
+//                        film is that logo, once, on the presenter's left chest
+//                        (logoRule fixes place and size; never the model).
 //   VIDEO_VISUAL_MODE    "character" (default when a character is set) — the
 //                        presenter is on screen in all six clips.
 //                        "product" — clips in PRODUCT_FOOTAGE_SEGMENTS are YOUR
@@ -49,11 +49,35 @@ export function resolveVisualMode(requested, character) {
 
 // One wording for every prompt that shows branded gear, so the video, the
 // keyframe and the cover all point the image model at the same attached file.
+// Place and size are fixed here: when the model chose them per video ("discreetly
+// embroidered", cap, sleeve, crew gear) the logo changed from clip to clip.
 export function logoRule(character, productName = 'RidgeHQ') {
   if (!character?.logo) return null;
   return (
     `The only logo anywhere is the ${productName} logo from the attached logo image (${character.logo}), ` +
-    'embroidered on the gear — reproduce it exactly as in that image; never redraw, recolour, distort or invent another mark or any other text.'
+    'embroidered exactly once, flat and upright, on the left chest of the presenter\'s outermost top (the presenter\'s own left, viewer\'s right), about 8 cm wide. ' +
+    'Reproduce it exactly as in that image: same shape, colours, proportions, size and position in every frame; never redraw, recolour, mirror, resize, move, distort, simplify or animate it, and never invent another mark or any other text. ' +
+    'Nothing covers it: no hair, hands, straps, scarf or props. No logo on sleeves, caps, trousers, equipment or other people. This overrides any other logo wording.'
+  );
+}
+
+// Logo wording the model wrote although the prompt says not to ("cap with the
+// logo"): it would sit beside logoRule in every clip and contradict it. Quoted
+// back through the claim-feedback retry (callOllama.js), which never fails a run.
+export function logoMentions(script, character) {
+  if (!character?.logo) return [];
+  const { wardrobe, cast } = script.bible ?? {};
+  const texts = [wardrobe, cast, ...(script.segments ?? []).flatMap((s) => [s.visual, s.ends_on])];
+  return texts.flatMap((t) => String(t ?? '').match(/[^.;,]*\b(?:logos?|embroider\w*)\b[^.;,]*/gi) ?? []).map((m) => m.trim());
+}
+
+// Repeated as the last line of every clip prompt: each clip is generated on its
+// own, and the instruction nearest the end is the one video models drop least.
+export function logoLock(character, productName = 'RidgeHQ') {
+  if (!character?.logo) return null;
+  return (
+    `LOGO LOCK (repeat of the logo rule, do not skip): from the first frame to the last, the ${productName} logo on the presenter's left chest stays identical to ${character.logo} — ` +
+    'same artwork, colours, size and position as in every other clip. It moves only with the fabric. If the start frame shows it blurred or altered, follow the attached logo image, not the start frame.'
   );
 }
 

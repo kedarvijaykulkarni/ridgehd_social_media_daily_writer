@@ -225,6 +225,32 @@ script is judged by **today's** fact registry: a day whose topic is no
 longer approved for social gets no cover (exit 1), and the stored title,
 description and bible are claim-checked — any flags open the cover file.
 
+### Keeping the logo identical
+
+With `VIDEO_LOGO_REF` set, the logo appears once, about 8 cm wide, on the
+presenter's left chest; crew and equipment stay plain. Every presenter clip states
+this near its top and again as a final `LOGO LOCK` line. Attach the logo image to
+every clip. If a clip's last frame shows an altered logo, do not start the next
+clip from it: fix that still or restart from the approved keyframe. Prompts cannot
+guarantee an exact logo, so check every clip.
+
+## Special days (New Year, ...)
+
+On a date listed in `src/occasions.js`, `generate` also writes a greeting pack
+(social posts, image prompt, 1-minute video script, cover prompt) to
+`output/occasions/<date>-<id>/`. It greets every kind of school and operator on the
+website, makes no product claims, and uses the same presenter and logo in one
+festive outfit. Daily drafts and the post history are not affected. There is no
+Reddit draft.
+
+```bash
+npm run generate -- --occasion new-year            # only the pack, for the nearest New Year
+npm run generate -- --occasion new-year --dry-run  # print it, write nothing
+npm run generate -- --no-occasion                  # daily drafts only, on a special day
+```
+
+To add a day, add an entry to `OCCASIONS` (fixed dates only).
+
 ## Image prompt: sizes + which AI tool to use
 
 This tool never calls an image-generation API — same "no auto-publish"
@@ -279,6 +305,9 @@ npm run generate:ph:dry-run     # producthunt, prints everything, writes nothing
 npm run generate:long:ph        # long-form + producthunt together
 npm run generate:long:ph:dry-run # long-form + producthunt, prints everything, writes nothing
 npm run cover -- --date YYYY-MM-DD # rebuild video-cover-image.txt for an existing day
+npm run generate -- --vertical ski-schools  # pin the website vertical instead of the rotation
+npm run generate -- --occasion new-year     # only the special-day pack (see "Special days")
+npm run generate -- --no-occasion           # skip the pack on a special day
 npm test                        # unit tests
 ```
 
@@ -337,4 +366,5 @@ cost of a mistake is zero.
 | `OUTPUT_DIR` | `./output` | Gitignored — daily drafts are transient/reviewable, not source. |
 | `VIDEO_CHARACTER` | *(unset)* | Optional fixed presenter identity (face, age, build, hair, skin tone; not clothing). Unset = no people on screen. |
 | `VIDEO_CHARACTER_REF` | *(unset)* | Optional reference-image note/filename printed in the video script and cover prompt (never read). |
+| `VIDEO_LOGO_REF` | *(unset)* | Optional logo-image filename to attach to every clip; fixes the logo on the presenter's left chest (never read). |
 | `VIDEO_VISUAL_MODE` | *(unset)* | `character` or `product`; requires `VIDEO_CHARACTER`. Overridden by `generate --video-mode`. |

@@ -53,7 +53,8 @@ globalThis.fetch = async (_url, init) => {
   const [runtime, ...args] = pkg.scripts['generate:long'].split(' ');
   assert.equal(runtime, 'node');
   const output = path.join(temp, 'output');
-  const command = ['--import', pathToFileURL(preload).href, ...args];
+  // --no-occasion: this test must not depend on today being a special day.
+  const command = ['--import', pathToFileURL(preload).href, ...args, '--no-occasion'];
   const options = {
     cwd: root,
     env: {

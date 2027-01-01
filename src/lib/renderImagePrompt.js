@@ -56,12 +56,15 @@ function renderToolGuidance() {
 // rest. Built from .env identity + the video bible, so it matches video-script.txt.
 function renderCharacterKeyframe({ character, bible, productName }) {
   const logo = logoRule(character, productName);
+  // Clip 1 starts from this still, so a cast in the film must already be in it.
+  const cast = bible.cast && !/^none\b/i.test(bible.cast.trim()) ? bible.cast.trim() : null;
+  const others = cast ? `Also in frame, nobody else: ${cast}` : 'No other people.';
   const prompt =
-    `Photo-realistic, cinematic portrait-to-medium shot of ${character.identity}. ` +
+    `Photo-realistic, cinematic medium shot, framed from the waist up with the whole chest visible, of ${character.identity}. ` +
     `Wearing: ${bible.wardrobe.trim()}. ` +
     `Setting: ${bible.setting.trim()} Look: ${bible.look.trim()} ` +
     'Facing the camera with a relaxed, confident, friendly expression, about to speak. ' +
-    (logo ? `Natural skin texture, correct hands, no other people. ${logo}` : 'Natural skin texture, correct hands, no text, no logos, no other people.');
+    (logo ? `Natural skin texture, correct hands. ${others} ${logo}` : `Natural skin texture, correct hands, no text, no logos. ${others}`);
   return [
     RULE,
     'CHARACTER KEYFRAME (opening frame of video clip 1 — also your reference image)',

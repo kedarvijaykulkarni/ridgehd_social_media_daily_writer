@@ -259,10 +259,19 @@ function pickVertical(posts) {
   return pickLeastUsed(VERTICALS.filter((v) => !v.icpWeight), posts, 'vertical_id');
 }
 
-export function selectFocus(history) {
+// `verticalId` (optional, `generate --vertical`) pins the vertical for one run
+// instead of the ICP/least-used rotation.
+export function selectFocus(history, verticalId) {
   const posts = history.posts ?? [];
+  let vertical = pickVertical(posts);
+  if (verticalId) {
+    vertical = VERTICALS.find((v) => v.id === verticalId);
+    if (!vertical) {
+      throw new Error(`Unknown --vertical "${verticalId}". Valid: ${VERTICALS.map((v) => v.id).join(', ')}`);
+    }
+  }
   return {
-    vertical: pickVertical(posts),
+    vertical,
     platform: pickLeastUsed(PLATFORM_PAGES, posts, 'platform_id'),
     cta: pickLeastUsed(CTA_STEPS, posts, 'cta_step_id', 'weight'),
   };

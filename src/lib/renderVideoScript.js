@@ -1,13 +1,15 @@
 import { VIDEO_SEGMENTS, SITE_HOST } from '../buildVideoScriptPrompt.js';
 import { CONTACT_EMAIL } from '../seoFocus.js';
-import { isProductFootage, PRODUCT_FOOTAGE_SEGMENTS, logoRule } from '../videoCharacter.js';
+import { isProductFootage, PRODUCT_FOOTAGE_SEGMENTS, logoRule, logoLock } from '../videoCharacter.js';
 
 const RULE = '-'.repeat(64);
 
 // Like image-prompt.txt: a reviewable draft for a human to produce and
 // upload by hand. The YouTube title/description block is what the blog
 // post's `video:` frontmatter carries — upload with exactly these.
-export function renderVideoScript({ topic, date, video, script, productName = 'RidgeHQ', character = null, mode = 'none' }) {
+// `labels` (optional) renames the six blocks (special-day packs).
+export function renderVideoScript({ topic, date, video, script, productName = 'RidgeHQ', character = null, mode = 'none', labels = null }) {
+  const blocks = VIDEO_SEGMENTS.map((s, i) => ({ ...s, label: labels?.[i] ?? s.label }));
   const header = [
     `${productName} video script — ${date}`,
     `Topic: ${topic.id}${topic.headline ? ` — ${topic.headline}` : ''}`,
@@ -28,7 +30,7 @@ export function renderVideoScript({ topic, date, video, script, productName = 'R
     `Description: ${video.description}`,
   ].join('\n');
 
-  const segments = VIDEO_SEGMENTS.map((s, i) =>
+  const segments = blocks.map((s, i) =>
     [
       `${s.time} — ${s.label}`,
       `Visual: ${script.segments[i].visual.trim()}`,
@@ -39,7 +41,7 @@ export function renderVideoScript({ topic, date, video, script, productName = 'R
   const body = [RULE, 'SCRIPT (1 min, from Ollama — edit before recording)', RULE, segments.join('\n\n')].join('\n');
 
   const presenter = character ? presenterBlock(character, script.bible, mode, productName) : null;
-  return [header.join('\n'), youtube, presenter, body, continuity(script, { character, mode, productName })].filter(Boolean).join('\n\n') + '\n';
+  return [header.join('\n'), youtube, presenter, body, continuity(script, { character, mode, productName, blocks })].filter(Boolean).join('\n\n') + '\n';
 }
 
 // AI video models render each 10-second clip independently, so the setting,
@@ -47,10 +49,10 @@ export function renderVideoScript({ topic, date, video, script, productName = 'R
 // and starts from the previous clip's last frame. The bible comes from the
 // model once; repeating it verbatim per clip is done here, not left to the
 // model, so the repetition can't be skipped.
-function continuity({ bible, segments }, { character, mode, productName }) {
+function continuity({ bible, segments }, { character, mode, productName, blocks }) {
   const b = Object.fromEntries(Object.entries(bible).map(([k, v]) => [k, v.trim()]));
   const logo = logoRule(character, productName);
-  const clips = VIDEO_SEGMENTS.map((s, i) => {
+  const clips = blocks.map((s, i) => {
     const footage = isProductFootage(mode, i);
     const start = startFrame(segments, mode, i);
     const lines = [
@@ -106,6 +108,7 @@ function continuity({ bible, segments }, { character, mode, productName }) {
         'Do not change location, time of day, color palette or art style. No scene cuts, no new characters, no music lyrics.',
       );
     }
+    if (logo && !footage) lines.push(logoLock(character, productName));
     return lines.join('\n');
   });
 
@@ -119,7 +122,11 @@ function continuity({ bible, segments }, { character, mode, productName }) {
         '  each clip invent its own voice and do not use a default TTS voice.',
         '- Wardrobe: if a clip changes the outfit, re-run it — do not fix it in editing.',
         ...(character.logo
-          ? [`- Logo: attach ${character.logo} next to the character reference in EVERY clip; re-run any clip whose`, '  embroidered logo is redrawn, misspelled or replaced by another mark.']
+          ? [`- Logo: attach ${character.logo} next to the character reference in EVERY clip; re-run any clip whose`,
+              '  embroidered logo is redrawn, moved, resized, misspelled or replaced by another mark.',
+              '- Logo drift builds up when each clip starts from the last frame of the one before. If that frame shows the logo',
+              '  altered, do not continue from it: restore the logo on that still first, or start again from the approved keyframe.',
+              '- If a clip still fails, track the original logo file over the chest in editing; prompts cannot guarantee an exact logo.']
           : []),
         '- Best visual consistency: use image-to-video. Feed each clip the last frame of',
         '  the previous clip as its first-frame image (clip 1: the character keyframe still).',

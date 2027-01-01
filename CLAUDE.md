@@ -158,8 +158,11 @@ BUSINESS_VAULT_PATH (.env)                 external RidgeHQ business Obsidian va
   keyframe. The bible also carries a fixed `cast` (presenter only unless the topic
   needs supporting participants, never speaking) and the prompt bans tablets/phones
   resting on surfaces — someone holds them. `VIDEO_LOGO_REF` (optional) makes the
-  attached logo image the only branding, embroidered on presenter/crew gear,
-  named in every clip, the keyframe and the cover. Unset = old no-people behaviour. `npm run cover -- --date
+  attached logo image the only branding: once, fixed size, on the presenter's left
+  chest (`logoRule`), never on crew or gear. Every presenter clip states it twice
+  (`Logo` near the top, `LOGO LOCK` last) — the duplication is deliberate, because
+  the logo drifted between clips when the model chose its place. `logoMentions`
+  asks the model once to drop its own logo wording. Unset = old no-people behaviour. `npm run cover -- --date
   YYYY-MM-DD` rebuilds `video-cover-image.txt` from that day's
   `video-script.txt` (its presenter, not today's `.env`). Not covered by a
   live Ollama run by the unit suite. Video prompts take the selected topic's approved
@@ -175,6 +178,17 @@ BUSINESS_VAULT_PATH (.env)                 external RidgeHQ business Obsidian va
   call this same video pipeline. `src/__tests__/generateLongVideo.test.js` exercises
   the package's `generate:long` command with stubbed Ollama responses, checking
   Brain fact/audience/scene inputs and the written video and blog outputs.
+
+- **Special days** (`src/occasions.js`, `src/generateOccasion.js`,
+  `src/buildOccasionPrompt.js`): on a listed month-day `generate` also writes a
+  greeting pack to `output/occasions/<date>-<id>/`; `--occasion <id>` writes only
+  the pack (nearest occurrence), `--no-occasion` skips it. It runs after the daily
+  files are saved and never touches them, the history or any rotation. Greeting
+  only: no product facts in the prompt, product words are flagged, no Reddit draft.
+  Setting, outfit and cast are fixed per occasion, not model-written. A new
+  vertical in `seoFocus.js` needs a `GREETED` entry (a test enforces it). Add only
+  fixed-date occasions unless the moving date is verified. `cover` does not read
+  occasion folders. Tests: `src/__tests__/occasions.test.js`.
 
 ## Rules specific to this app
 

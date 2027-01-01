@@ -112,7 +112,7 @@ export function renderSocialText({ topic, date, drafts, productName = 'RidgeHQ',
     renderSimplePlatform('X (TWITTER)', drafts.x, `<=${X_TARGET}`),
     renderSimplePlatform('LINKEDIN', drafts.linkedin, `${LINKEDIN_TARGET_MIN}-${LINKEDIN_TARGET_MAX}`),
     renderSimplePlatform('INSTAGRAM', drafts.instagram, `<=${INSTAGRAM_TARGET}`),
-    renderReddit(drafts.reddit),
+    ...(drafts.reddit ? [renderReddit(drafts.reddit)] : []), // special-day packs have none
   ];
 
   return [header, ...sections].join('\n\n') + '\n';
