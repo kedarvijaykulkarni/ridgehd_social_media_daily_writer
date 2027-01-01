@@ -48,12 +48,12 @@ ${character.identity}
   // no-character prompt is always the original no-people one.
   const presenterRules = character ? presenterRulesFor({ footageBlocks, productName, character }) : '- No people on screen at all: no crew, faces, hands or silhouettes, and no action that needs a person (loading, carrying, handling) — objects are shown at rest (the cover prompt has the same rule).';
   const branding = character?.logo
-    ? `the ONLY branding is the ${productName} logo, embroidered — name where (e.g. left chest, cap front, PFD shoulder); no other logos or readable text`
+    ? 'plain solid-colour top with a clear left chest; do NOT mention any logo or branding, its one fixed place is added for you; no readable text'
     : 'no logos or readable text';
   const wardrobeKey = character
     ? `,
     "wardrobe": "ONE complete outfit for the presenter, chosen to suit THIS setting, climate, weather and actual action, including appropriate safety gear for her position (name every garment, its colour and fit, footwear and accessories; ${branding}). Worn unchanged in every block",
-    "cast": "Use 'None; presenter only' unless THIS topic needs a supporting person. Otherwise name each person's role, age range, distinct appearance, outfit and fixed position relative to the presenter (crew outfits: ${branding}). Same people and outfits throughout"`
+    "cast": "Use 'None; presenter only' unless THIS topic needs a supporting person. Otherwise name each person's role, age range, distinct appearance, outfit and fixed position relative to the presenter (crew outfits: ${character?.logo ? 'plain and unbranded' : branding}). Same people and outfits throughout"`
     : '';
   const voiceHint = character
     ? 'the presenter\'s ONE real human speaking voice: gender, age range, accent, pitch, pace, warmth, natural breathing — e.g. warm male, 30s, neutral international English, calm conversational pace. Never robotic, synthetic or text-to-speech sounding'
@@ -217,9 +217,10 @@ function presenterRulesFor({ footageBlocks, productName, character }) {
   ];
   if (character?.logo) {
     rules.push(
-      `- LOGO: a ${productName} logo image is attached to every generation. It is the only logo in the film: embroidered on the ` +
-        'presenter\'s and crew\'s gear (as named in wardrobe/cast). The editor adds the original logo to the closing card afterwards. Describe it only as ' +
-        `"the ${productName} logo" — never describe or invent its shapes, colours or lettering, and add no other brand marks.`,
+      `- LOGO: a ${productName} logo image is attached to every generation. It is the only logo in the film, in one fixed ` +
+        'place on the presenter\'s left chest, and its exact wording is added to every clip for you. Do not mention it in any field, and put no logo on the crew or equipment. ' +
+        'Keep the presenter\'s left chest visible and uncovered in every visual and ends_on: no life jacket, harness, vest or bag straps over it (keep the presenter in a shore, dock or reception position that needs none), no crossed arms, no hand, hair, strap or held object in front of it, no turning away from camera. ' +
+        'The editor adds the original logo to the closing card afterwards.',
     );
   }
   if (footageBlocks.length) {

@@ -46,7 +46,7 @@ export function renderVideoCoverPrompt({ topic, date, video, bible = {}, charact
     '- LEFT two-thirds kept clean for text. Strong contrast, rich saturation, subtle vignette.',
     // A shield, calendar or price tag reads as a security, booking or pricing
     // claim the registry does not approve; keep the cue literal to the topic.
-    '- One simple, literal visual cue from the topic itself (e.g. a paper document with a typed signature line) — one only, no clutter. Never a shield, padlock, calendar, price tag, chart, dashboard or screen.',
+    `- One simple, literal visual cue from the topic itself (${topic.visual_cue ?? 'e.g. a paper document with a typed signature line'}) — one only, no clutter. Never a shield, padlock, calendar, price tag, chart, dashboard or screen.`,
     '- Palette: deep navy-teal base, ONE sparing coral accent, white text.',
     '',
     'TEXT ON IMAGE (render exactly, spelled correctly, nothing else)',

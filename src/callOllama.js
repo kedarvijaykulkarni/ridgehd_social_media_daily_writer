@@ -227,9 +227,16 @@ async function withClaimFeedback(obj, prompt, opts, validate, ask) {
   }
 }
 
+// `opts.check(obj)` throws on a caller-specific problem (special-day packs,
+// generateOccasion.js); it takes the same one retry as a shape error.
+function checked(obj, opts) {
+  opts.check?.(obj);
+  return obj;
+}
+
 // Short-form: the 4-platform shared object (Prompt 2 template).
 export async function callOllama(prompt, opts = {}) {
-  return requestParsed(prompt, opts, validateShape);
+  return requestParsed(prompt, opts, (obj) => checked(validateShape(obj), opts));
 }
 
 // Long-form: the article object (buildArticlePrompt).
@@ -240,9 +247,12 @@ export async function callOllamaArticle(prompt, opts = {}) {
 // Video script: the 1-minute script object (buildVideoScriptPrompt).
 // `opts.withWardrobe`: a presenter is on screen, so the bible must fix an outfit.
 // `opts.mode` / `opts.productName`: product mode validates the footage blocks.
+// `opts.bible`: a caller-fixed bible that replaces whatever the model wrote.
 export async function callOllamaVideoScript(prompt, opts = {}) {
-  const { withWardrobe, mode, productName } = opts;
-  return requestParsed(prompt, opts, (obj) => validateVideoScriptShape(obj, undefined, { withWardrobe, mode, productName }));
+  const { withWardrobe, mode, productName, bible } = opts;
+  return requestParsed(prompt, opts, (obj) =>
+    checked(validateVideoScriptShape(bible ? { ...obj, bible } : obj, undefined, { withWardrobe, mode, productName }), opts),
+  );
 }
 
 // Product Hunt forum post: the { title, body, cta? } object (buildProductHuntPrompt).

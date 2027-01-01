@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCharacter, resolveVisualMode, isProductFootage } from '../videoCharacter.js';
+import { parseVideoScript } from '../lib/parseVideoScript.js';
+import { logoMentions } from '../videoCharacter.js';
 import { buildVideoScriptPrompt } from '../buildVideoScriptPrompt.js';
 import { validateVideoScriptShape } from '../callOllama.js';
 import { renderVideoScript } from '../lib/renderVideoScript.js';
@@ -114,13 +116,31 @@ const LOGO_CHAR = { ...CHARACTER, logo: 'ridgehq-logo.png' };
 
 test('a logo reference makes the attached logo the only branding, in every output', () => {
   const p = buildVideoScriptPrompt({ topic: TOPIC, shared: SHARED, video: VIDEO, character: LOGO_CHAR, mode: 'character', productName: 'RidgeHQ' });
-  assert.match(p, /ONLY branding is the RidgeHQ logo, embroidered/);
+  assert.match(p, /do NOT mention any logo or branding/);
+  assert.match(p, /crew outfits: plain and unbranded/);
+  assert.doesNotMatch(p, /cap front|PFD shoulder/);
   assert.match(p, /- LOGO: a RidgeHQ logo image is attached/);
   assert.doesNotMatch(p, /no logos or readable text/);
 
   const txt = renderVideoScript({ topic: TOPIC, date: 'd', video: VIDEO, script: SCRIPT, character: LOGO_CHAR, mode: 'character' });
   assert.match(txt, /^Logo reference image to attach to every generation: ridgehq-logo\.png$/m);
   assert.equal(txt.match(/^Logo \(attach the logo image to every clip\): .*ridgehq-logo\.png/gm).length, 6);
+  // Same fixed place, size and lock in every clip, stated at both ends of it.
+  const clips = txt.split(/^CLIP \d of 6/m).slice(1);
+  for (const clip of clips) {
+    assert.match(clip, /^Logo \(attach.*left chest.*about 8 cm wide.*Nothing covers it/m);
+    assert.match(clip, /^LOGO LOCK .*ridgehq-logo\.png/m);
+  }
+  assert.equal(new Set(txt.match(/^LOGO LOCK .*$/gm)).size, 1);
+  const product = renderVideoScript({ topic: TOPIC, date: 'd', video: VIDEO, script: SCRIPT, character: LOGO_CHAR, mode: 'product' });
+  assert.equal(product.match(/^LOGO LOCK /gm).length, 3, 'not on real screen recordings');
+  const bare = renderVideoScript({ topic: TOPIC, date: 'd', video: VIDEO, script: SCRIPT, character: CHARACTER, mode: 'character' });
+  assert.doesNotMatch(bare, /LOGO LOCK/);
+  for (const text of [txt, product]) assert.equal(parseVideoScript(text).logo, 'ridgehq-logo.png');
+
+  const leaky = { bible: { wardrobe: 'Navy polo, cap with RidgeHQ logo', cast: 'None' }, segments: [{ visual: 'She waves.', ends_on: 'Embroidered sleeve in view.' }] };
+  assert.deepEqual(logoMentions(leaky, LOGO_CHAR), ['cap with RidgeHQ logo', 'Embroidered sleeve in view']);
+  assert.deepEqual(logoMentions(leaky, CHARACTER), [], 'no logo configured');
 
   const key = renderImagePrompt({ topic: TOPIC, date: 'd', imagePrompt: 'x', character: LOGO_CHAR, bible: BIBLE });
   assert.ok(key.includes('attached logo image (ridgehq-logo.png)'));

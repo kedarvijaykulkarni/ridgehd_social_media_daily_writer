@@ -33,9 +33,11 @@ import { renderBlogPost, blogSlug } from './lib/renderBlogPost.js';
 import { renderLinkedInArticle } from './lib/renderLinkedInArticle.js';
 import { renderProductHuntPost, renderProductHuntDiscussion } from './lib/renderProductHuntPost.js';
 import { videoMeta } from './lib/videoMeta.js';
-import { loadCharacter, resolveVisualMode } from './videoCharacter.js';
+import { loadCharacter, resolveVisualMode, logoMentions } from './videoCharacter.js';
 import { renderVideoCoverPrompt } from './lib/renderVideoCoverPrompt.js';
 import { writeCover } from './coverCommand.js';
+import { occasionOn, findOccasion } from './occasions.js';
+import { generateOccasion } from './generateOccasion.js';
 import { localDateString } from './lib/localDate.js';
 import { envNumber } from './lib/envNumber.js';
 
@@ -79,7 +81,7 @@ const claimRetry = {
   onClaimRetry: (n) => console.log(`${LOG} Claim check: ${n} flagged phrase(s) in the answer — asking the model once more.`),
 };
 
-async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
+async function runGenerate({ dryRun, longForm, productHunt, videoMode, vertical }) {
   const date = localDateString();
   const registry = await loadRegistry(BUSINESS_VAULT_PATH);
   assertPublicName(registry, date, PRODUCT_NAME);
@@ -116,7 +118,7 @@ async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
       `${angle ? `, angle=${angle.id}` : ''})`,
   );
 
-  const focus = selectFocus(history);
+  const focus = selectFocus(history, vertical);
   console.log(
     `${LOG} Website focus: ${focus.vertical.id} (${focus.vertical.url}) + platform ${focus.platform.id} + CTA step ${focus.cta.id}`,
   );
@@ -147,7 +149,7 @@ async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
   console.log(`${LOG} Video: visual mode "${visualMode}"${character ? ' (presenter from VIDEO_CHARACTER)' : ''}`);
   const script = await callOllamaVideoScript(
     buildVideoScriptPrompt({ topic, shared, video, scene: focus.vertical.scene, audience: focus.vertical.name, productName: PRODUCT_NAME, character, mode: visualMode, claimRules }),
-    { withWardrobe: Boolean(character), mode: visualMode, productName: PRODUCT_NAME, ...claimRetry },
+    { withWardrobe: Boolean(character), mode: visualMode, productName: PRODUCT_NAME, ...claimRetry, claimCheck: (obj) => [...claimProblems(obj), ...logoMentions(obj, character)] },
   );
   Object.assign(generated, claimSources('video-script.txt + video-cover-image.txt', script));
   const videoScriptText = renderVideoScript({
@@ -307,6 +309,15 @@ async function runGenerate({ dryRun, longForm, productHunt, videoMode }) {
   console.log(`${LOG} Updated ${POST_HISTORY_PATH} (cycle_number=${updatedHistory.cycle_number})`);
 }
 
+// Special-day pack (src/occasions.js): only the pack with --occasion <id>,
+// otherwise in addition to the daily run when today is a listed date.
+async function runOccasion({ occasion, date }, dryRun) {
+  await generateOccasion({
+    occasion, date, dryRun, vaultPath: BUSINESS_VAULT_PATH, outputDir: OUTPUT_DIR, productName: PRODUCT_NAME,
+    log: (msg) => console.log(`${LOG} ${msg}`),
+  });
+}
+
 const program = new Command();
 program.name('social-daily').description('Generate daily social drafts from the RidgeHQ business vault via a local Ollama model');
 
@@ -317,9 +328,23 @@ program
   .option('--long-form', 'Also generate a website blog post + a LinkedIn article for the same topic', false)
   .option('--producthunt', 'Also generate a Product Hunt forum post, if not in the posting cooldown', false)
   .option('--video-mode <mode>', 'Video visuals: "character" (presenter on screen throughout) or "product" (your product screen recording for the demo clips); overrides VIDEO_VISUAL_MODE')
+  .option('--vertical <id>', 'Pin the website vertical for this run (e.g. "ski-schools") instead of the rotation')
+  .option('--occasion <id>', 'Write ONLY the special-day greeting pack (e.g. "new-year"); daily drafts and history stay untouched')
+  .option('--no-occasion', 'Skip the special-day pack that is otherwise added on a listed date')
   .action(async (opts) => {
     try {
-      await runGenerate({ dryRun: opts.dryRun, longForm: opts.longForm, productHunt: opts.producthunt, videoMode: opts.videoMode });
+      const today = localDateString();
+      if (opts.occasion) {
+        if (opts.longForm || opts.producthunt || opts.videoMode || opts.vertical) {
+          throw new Error('--occasion writes only the greeting pack; it cannot be combined with --long-form, --producthunt, --video-mode or --vertical');
+        }
+        await runOccasion(findOccasion(opts.occasion, today), opts.dryRun);
+        return;
+      }
+      await runGenerate({ dryRun: opts.dryRun, longForm: opts.longForm, productHunt: opts.producthunt, videoMode: opts.videoMode, vertical: opts.vertical });
+      // After the daily drafts are saved, so a failed pack cannot lose them.
+      const occasion = opts.occasion === false ? null : occasionOn(today);
+      if (occasion) await runOccasion({ occasion, date: today }, opts.dryRun);
     } catch (err) {
       console.error(`${LOG} ${err.message}`);
       process.exitCode = 1;
